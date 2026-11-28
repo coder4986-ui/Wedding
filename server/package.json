@@ -14,7 +14,6 @@
     "dotenv": "^16.4.7",
     "express": "^4.21.2",
     "mongoose": "^8.9.5",
-    "multer": "^1.4.5-lts.2",
-    "shaddi-wedding-invite": "file:.."
+    "multer": "^1.4.5-lts.2"
   }
 }
