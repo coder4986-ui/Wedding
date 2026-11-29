@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { WEDDING_THEMES } from '../i18n/themes';
 import { normalizeWhatsappDigits } from '../components/WishesCardSection';
+import { apiUrl, resolveMediaUrl } from '../config/api';
 
 const TABS = [
   { id: 'details', label: 'Details' },
@@ -47,7 +48,7 @@ export function AdminPage({ invite, onInviteUpdated }) {
     setCheckingAuth(true);
     setLoginError('');
     try {
-      const res = await fetch('/api/admin/login', {
+      const res = await fetch(apiUrl('/api/admin/login'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ passcode: codeToCheck })
@@ -77,9 +78,9 @@ export function AdminPage({ invite, onInviteUpdated }) {
   const loadGuestData = async () => {
     try {
       const [r, w, p] = await Promise.all([
-        fetch('/api/rsvps').then((res) => (res.ok ? res.json() : [])),
-        fetch('/api/wishes').then((res) => (res.ok ? res.json() : [])),
-        fetch('/api/photos').then((res) => (res.ok ? res.json() : []))
+        fetch(apiUrl('/api/rsvps')).then((res) => (res.ok ? res.json() : [])),
+        fetch(apiUrl('/api/wishes')).then((res) => (res.ok ? res.json() : [])),
+        fetch(apiUrl('/api/photos')).then((res) => (res.ok ? res.json() : []))
       ]);
       if (Array.isArray(r)) setRsvps(r);
       if (Array.isArray(w)) setWishes(w);
@@ -104,7 +105,7 @@ export function AdminPage({ invite, onInviteUpdated }) {
       coupleWhatsappNumber: normalizeWhatsappDigits(nextDraft.coupleWhatsappNumber)
     };
     try {
-      const res = await fetch('/api/invite', {
+      const res = await fetch(apiUrl('/api/invite'), {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -132,7 +133,7 @@ export function AdminPage({ invite, onInviteUpdated }) {
     setSaving(true);
     setSaveError('');
     try {
-      const res = await fetch('/api/admin/reset', {
+      const res = await fetch(apiUrl('/api/admin/reset'), {
         method: 'POST',
         headers: { 'x-admin-passcode': passcode }
       });
@@ -155,7 +156,7 @@ export function AdminPage({ invite, onInviteUpdated }) {
     try {
       const fd = new FormData();
       fd.append('image', file);
-      const res = await fetch('/api/admin/asset', {
+      const res = await fetch(apiUrl('/api/admin/asset'), {
         method: 'POST',
         headers: { 'x-admin-passcode': passcode },
         body: fd
@@ -180,7 +181,7 @@ export function AdminPage({ invite, onInviteUpdated }) {
 
   const handleDeleteRecord = async (type, id) => {
     try {
-      const res = await fetch(`/api/${type}/${id}`, {
+      const res = await fetch(apiUrl(`/api/${type}/${id}`), {
         method: 'DELETE',
         headers: { 'x-admin-passcode': passcode }
       });
@@ -1032,7 +1033,7 @@ export function AdminPage({ invite, onInviteUpdated }) {
               }}
             >
               <img
-                src={photo.src}
+                src={resolveMediaUrl(photo.src)}
                 alt={photo.label}
                 style={{ width: '64px', height: '84px', objectFit: 'cover', borderRadius: '8px', border: '1px solid var(--gold-line)' }}
               />
@@ -1152,7 +1153,7 @@ export function AdminPage({ invite, onInviteUpdated }) {
               <div className="gallery-grid">
                 {albumPhotos.map((p) => (
                   <div className="gallery-tile" key={p._id} style={{ position: 'relative' }}>
-                    <img src={p.url} alt={p.originalName || 'Guest photo'} />
+                    <img src={resolveMediaUrl(p.url)} alt={p.originalName || 'Guest photo'} />
                     <button
                       type="button"
                       className="modal-close-btn"

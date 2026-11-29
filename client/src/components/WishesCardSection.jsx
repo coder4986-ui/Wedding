@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Send } from 'lucide-react';
 import { ScrollReveal } from './ScrollReveal';
 import { useLanguage } from '../i18n/LanguageContext';
+import { apiUrl } from '../config/api';
 
 export function normalizeWhatsappDigits(rawNumber) {
   let digits = String(rawNumber || '').replace(/[^\d]/g, '');
@@ -31,7 +32,7 @@ export function WishesCardSection({ invite, asCard = true }) {
   const { t } = useLanguage();
 
   useEffect(() => {
-    fetch('/api/wishes')
+    fetch(apiUrl('/api/wishes'))
       .then((r) => (r.ok ? r.json() : []))
       .then((rows) => {
         if (Array.isArray(rows)) setWishes(rows);
@@ -59,7 +60,7 @@ export function WishesCardSection({ invite, asCard = true }) {
 
     setSending(true);
     try {
-      const res = await fetch('/api/wishes', {
+      const res = await fetch(apiUrl('/api/wishes'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

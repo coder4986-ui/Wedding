@@ -4,6 +4,7 @@ import { CardCorners } from './CardChrome';
 import { ScrollReveal } from './ScrollReveal';
 import { AssetFrame } from './AssetFrame';
 import { useLanguage } from '../i18n/LanguageContext';
+import { resolveMediaUrl } from '../config/api';
 
 export function PreWeddingSection({ photos = [] }) {
   const rowRef = useRef(null);
@@ -47,7 +48,7 @@ export function PreWeddingSection({ photos = [] }) {
                 }}
               >
                 <AssetFrame
-                  src={photo.src}
+                  src={resolveMediaUrl(photo.src)}
                   slotLabel={photo.label}
                   height="100%"
                   cover
@@ -99,7 +100,7 @@ export function PreWeddingSection({ photos = [] }) {
               {zoomPhoto.label}
             </h3>
             <AssetFrame
-              src={zoomPhoto.src}
+              src={resolveMediaUrl(zoomPhoto.src)}
               slotLabel={zoomPhoto.label}
               height={420}
               cover={false}
@@ -107,7 +108,7 @@ export function PreWeddingSection({ photos = [] }) {
             />
             <div style={{ marginTop: '14px' }}>
               <a
-                href={zoomPhoto.src}
+                href={resolveMediaUrl(zoomPhoto.src)}
                 download={`${zoomPhoto.id || 'prewedding'}.jpg`}
                 className="btn-olive"
                 style={{ fontSize: '0.92rem', padding: '8px 18px' }}

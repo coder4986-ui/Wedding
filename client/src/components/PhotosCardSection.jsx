@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Camera, Check, ChevronLeft, ChevronRight, Download, Maximize2, X } from 'lucide-react';
 import { ScrollReveal } from './ScrollReveal';
 import { useLanguage } from '../i18n/LanguageContext';
+import { apiUrl, resolveMediaUrl } from '../config/api';
 
 async function compressIfLarge(file) {
   const MAX_BYTES = 3.5 * 1024 * 1024;
@@ -53,7 +54,7 @@ function uploadSinglePhoto(file, uploaderName, onProgress) {
     formData.append('uploaderName', uploaderName || 'Wedding Guest');
 
     const xhr = new XMLHttpRequest();
-    xhr.open('POST', '/api/photos');
+    xhr.open('POST', apiUrl('/api/photos'));
 
     xhr.upload.onprogress = (event) => {
       if (event.lengthComputable) {
@@ -96,7 +97,7 @@ export function PhotosCardSection({ invite, asCard = true }) {
   const { t } = useLanguage();
 
   useEffect(() => {
-    fetch('/api/photos')
+    fetch(apiUrl('/api/photos'))
       .then((r) => (r.ok ? r.json() : []))
       .then((rows) => {
         if (Array.isArray(rows)) setGallery(rows);
@@ -276,7 +277,8 @@ export function PhotosCardSection({ invite, asCard = true }) {
             <div className="gallery-grid">
               {visibleGallery.map((photo, idx) => {
                 const isBroken = Boolean(brokenIds[photo._id]);
-                const downloadHref = `/api/photos/${photo._id}/download`;
+                const downloadHref = apiUrl(`/api/photos/${photo._id}/download`);
+                const photoSrc = resolveMediaUrl(photo.url);
                 return (
                   <figure
                     className="gallery-tile"
@@ -312,7 +314,7 @@ export function PhotosCardSection({ invite, asCard = true }) {
                         style={{ position: 'relative', cursor: 'pointer' }}
                       >
                         <img
-                          src={photo.url}
+                          src={photoSrc}
                           alt={photo.originalName || 'Wedding memory'}
                           loading="lazy"
                           onError={() =>
@@ -427,7 +429,7 @@ export function PhotosCardSection({ invite, asCard = true }) {
               }}
             >
               <img
-                src={activePhoto.url}
+                src={resolveMediaUrl(activePhoto.url)}
                 alt={activePhoto.originalName || 'Wedding memory'}
                 style={{
                   maxWidth: '100%',
@@ -465,7 +467,7 @@ export function PhotosCardSection({ invite, asCard = true }) {
               )}
 
               <a
-                href={`/api/photos/${activePhoto._id}/download`}
+                href={apiUrl(`/api/photos/${activePhoto._id}/download`)}
                 download={activePhoto.originalName || 'wedding-photo.jpg'}
                 className="btn-olive"
                 style={{ fontSize: '0.94rem', padding: '9px 18px' }}

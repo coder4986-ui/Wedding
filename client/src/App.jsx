@@ -5,6 +5,7 @@ import { fallbackInvite } from './data/fallbackInvite';
 import { LanguageProvider, useLanguage } from './i18n/LanguageContext';
 import { resolveInviteForLanguage } from './i18n/translations';
 import { WEDDING_THEMES } from './i18n/themes';
+import { apiUrl } from './config/api';
 import { PetalShower } from './components/PetalShower';
 import { BottomNav } from './components/BottomNav';
 import { InvitePage } from './pages/InvitePage';
@@ -20,7 +21,7 @@ function AppShell() {
   const { lang, setLang, t } = useLanguage();
 
   useEffect(() => {
-    fetch('/api/invite')
+    fetch(apiUrl('/api/invite'))
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (data && data.monogram) {

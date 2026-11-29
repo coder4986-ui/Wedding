@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Check, Phone, Send } from 'lucide-react';
 import { ScrollReveal } from './ScrollReveal';
 import { useLanguage } from '../i18n/LanguageContext';
+import { apiUrl } from '../config/api';
 
 export function RsvpSection({ contacts = [] }) {
   const [showForm, setShowForm] = useState(false);
@@ -20,7 +21,7 @@ export function RsvpSection({ contacts = [] }) {
     setError('');
     setSubmitting(true);
     try {
-      const res = await fetch('/api/rsvps', {
+      const res = await fetch(apiUrl('/api/rsvps'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ guestName, phone, guestCount, attending, note })
