@@ -115,23 +115,40 @@ export async function deleteWish(id) {
 
 export async function listPhotos() {
   if (isMongoConnected()) {
-    return Photo.find().sort({ createdAt: -1 }).limit(200).lean();
+    return Photo.find({ isAdminAsset: { $ne: true } }).sort({ createdAt: -1 }).limit(200).lean();
   }
-  return [...memoryStore.photos];
+  return memoryStore.photos
+    .filter((p) => !p.isAdminAsset)
+    .map(({ imageData, ...rest }) => rest);
+}
+
+export async function getPhotoById(id, includeData = false) {
+  if (isMongoConnected()) {
+    if (!mongoose.isValidObjectId(id)) return null;
+    const q = Photo.findById(id);
+    if (includeData) q.select('+imageData');
+    return q.lean();
+  }
+  return memoryStore.photos.find((p) => String(p._id) === String(id)) || null;
 }
 
 export async function createPhoto(payload) {
   if (isMongoConnected()) {
-    const doc = await Photo.create(payload);
-    return doc.toObject();
+    const _id = payload._id || new mongoose.Types.ObjectId();
+    const doc = await Photo.create({ ...payload, _id });
+    const obj = doc.toObject();
+    delete obj.imageData;
+    return obj;
   }
+  const _id = payload._id || `${Date.now()}-${Math.random().toString(16).slice(2)}`;
   const item = {
-    _id: `${Date.now()}-${Math.random().toString(16).slice(2)}`,
+    _id: String(_id),
     ...payload,
     createdAt: new Date().toISOString()
   };
   memoryStore.photos.unshift(item);
-  return item;
+  const { imageData, ...safe } = item;
+  return safe;
 }
 
 export async function deletePhoto(id) {

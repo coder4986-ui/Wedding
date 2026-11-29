@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { Camera, Check } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Camera, Check, ChevronLeft, ChevronRight, Download, Maximize2, X } from 'lucide-react';
 import { ScrollReveal } from './ScrollReveal';
 import { useLanguage } from '../i18n/LanguageContext';
 
@@ -48,6 +49,8 @@ export function PhotosCardSection({ invite, asCard = true }) {
   const [uploaderName, setUploaderName] = useState('');
   const [queue, setQueue] = useState([]);
   const [gallery, setGallery] = useState([]);
+  const [brokenIds, setBrokenIds] = useState({});
+  const [activeIdx, setActiveIdx] = useState(null);
   const { t } = useLanguage();
 
   useEffect(() => {
@@ -98,6 +101,9 @@ export function PhotosCardSection({ invite, asCard = true }) {
 
     event.target.value = '';
   };
+
+  const visibleGallery = asCard ? gallery.slice(0, 6) : gallery;
+  const activePhoto = activeIdx !== null ? visibleGallery[activeIdx] : null;
 
   const inner = (
     <>
@@ -221,23 +227,228 @@ export function PhotosCardSection({ invite, asCard = true }) {
         )}
 
         {gallery.length > 0 && (
-          <div style={{ width: '100%', maxWidth: '310px', marginTop: '14px' }}>
+          <div style={{ width: '100%', maxWidth: '320px', marginTop: '14px' }}>
             <p className="eyebrow-gold" style={{ fontSize: '0.74rem', marginBottom: '8px' }}>
               {t.weddingAlbumCount} ({gallery.length})
             </p>
             <div className="gallery-grid">
-              {gallery.slice(0, asCard ? 4 : 100).map((photo) => (
-                <figure className="gallery-tile" style={{ margin: 0 }} key={photo._id}>
-                  <img src={photo.url} alt={photo.originalName || 'Wedding memory'} loading="lazy" />
-                  <figcaption className="body-muted" style={{ padding: '4px 6px', fontSize: '0.76rem' }}>
-                    {photo.uploaderName || 'Wedding Guest'}
-                  </figcaption>
-                </figure>
-              ))}
+              {visibleGallery.map((photo, idx) => {
+                const isBroken = Boolean(brokenIds[photo._id]);
+                const downloadHref = `/api/photos/${photo._id}/download`;
+                return (
+                  <figure
+                    className="gallery-tile"
+                    style={{ margin: 0, position: 'relative' }}
+                    key={photo._id}
+                  >
+                    {isBroken ? (
+                      <div
+                        style={{
+                          aspectRatio: '3 / 4',
+                          display: 'flex',
+                          flexDirection: 'column',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          padding: '10px',
+                          textAlign: 'center',
+                          background: 'var(--gold-soft)',
+                          color: 'var(--olive-muted)',
+                          fontSize: '0.78rem'
+                        }}
+                      >
+                        {t.photoUnavailable}
+                      </div>
+                    ) : (
+                      <div
+                        role="button"
+                        tabIndex={0}
+                        aria-label={`Open ${photo.originalName || 'wedding photo'}`}
+                        onClick={() => setActiveIdx(idx)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') setActiveIdx(idx);
+                        }}
+                        style={{ position: 'relative', cursor: 'pointer' }}
+                      >
+                        <img
+                          src={photo.url}
+                          alt={photo.originalName || 'Wedding memory'}
+                          loading="lazy"
+                          onError={() =>
+                            setBrokenIds((prev) => ({ ...prev, [photo._id]: true }))
+                          }
+                        />
+                        <span
+                          aria-hidden="true"
+                          style={{
+                            position: 'absolute',
+                            top: '6px',
+                            left: '6px',
+                            width: '26px',
+                            height: '26px',
+                            borderRadius: '50%',
+                            background: 'rgba(20, 20, 20, 0.56)',
+                            color: '#fff',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center'
+                          }}
+                        >
+                          <Maximize2 size={12} />
+                        </span>
+                      </div>
+                    )}
+
+                    {!isBroken && (
+                      <a
+                        href={downloadHref}
+                        download={photo.originalName || 'wedding-photo.jpg'}
+                        onClick={(e) => e.stopPropagation()}
+                        title={t.downloadPhoto}
+                        aria-label={`${t.downloadPhoto} ${photo.originalName || 'photo'}`}
+                        style={{
+                          position: 'absolute',
+                          top: '6px',
+                          right: '6px',
+                          width: '28px',
+                          height: '28px',
+                          borderRadius: '50%',
+                          background: 'rgba(20, 20, 20, 0.62)',
+                          color: '#fff',
+                          border: '1px solid rgba(255,255,255,0.3)',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center'
+                        }}
+                      >
+                        <Download size={13} />
+                      </a>
+                    )}
+
+                    <figcaption className="body-muted" style={{ padding: '5px 6px', fontSize: '0.76rem' }}>
+                      {photo.uploaderName || 'Wedding Guest'}
+                    </figcaption>
+                  </figure>
+                );
+              })}
             </div>
+
+            {asCard && gallery.length > 6 && (
+              <div style={{ marginTop: '10px' }}>
+                <Link to="/photos" className="btn-gold-outline" style={{ fontSize: '0.84rem', padding: '7px 14px' }}>
+                  {t.viewAllPhotos} ({gallery.length})
+                </Link>
+              </div>
+            )}
           </div>
         )}
       </div>
+
+      {activePhoto && (
+        <div
+          className="fullscreen-modal"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Wedding photo viewer"
+          onClick={() => setActiveIdx(null)}
+        >
+          <div
+            className="fullscreen-modal__card"
+            style={{ padding: '24px 16px' }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              className="modal-close-btn"
+              onClick={() => setActiveIdx(null)}
+              aria-label="Close photo viewer"
+            >
+              <X size={18} />
+            </button>
+
+            <p className="eyebrow-gold" style={{ marginBottom: '4px' }}>
+              {t.weddingAlbumCount}
+            </p>
+            <p className="body-muted" style={{ fontSize: '0.9rem', margin: '0 0 10px' }}>
+              {activePhoto.uploaderName || 'Wedding Guest'}
+            </p>
+
+            <div
+              style={{
+                width: '100%',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                maxHeight: '58dvh',
+                overflow: 'hidden',
+                borderRadius: '12px',
+                border: '1px solid var(--gold-line)'
+              }}
+            >
+              <img
+                src={activePhoto.url}
+                alt={activePhoto.originalName || 'Wedding memory'}
+                style={{
+                  maxWidth: '100%',
+                  maxHeight: '58dvh',
+                  objectFit: 'contain',
+                  display: 'block'
+                }}
+              />
+            </div>
+
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '10px',
+                marginTop: '14px',
+                flexWrap: 'wrap'
+              }}
+            >
+              {visibleGallery.length > 1 && (
+                <button
+                  type="button"
+                  className="btn-gold-outline"
+                  style={{ padding: '8px 12px' }}
+                  onClick={() =>
+                    setActiveIdx((prev) =>
+                      prev === 0 ? visibleGallery.length - 1 : prev - 1
+                    )
+                  }
+                  aria-label="Previous photo"
+                >
+                  <ChevronLeft size={16} />
+                </button>
+              )}
+
+              <a
+                href={`/api/photos/${activePhoto._id}/download`}
+                download={activePhoto.originalName || 'wedding-photo.jpg'}
+                className="btn-olive"
+                style={{ fontSize: '0.94rem', padding: '9px 18px' }}
+              >
+                <Download size={16} />
+                <span>{t.downloadPhoto}</span>
+              </a>
+
+              {visibleGallery.length > 1 && (
+                <button
+                  type="button"
+                  className="btn-gold-outline"
+                  style={{ padding: '8px 12px' }}
+                  onClick={() =>
+                    setActiveIdx((prev) => (prev + 1) % visibleGallery.length)
+                  }
+                  aria-label="Next photo"
+                >
+                  <ChevronRight size={16} />
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </>
   );
 

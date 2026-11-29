@@ -54,7 +54,10 @@ export const UI_STRINGS = {
     submitRsvpBtn: 'Submit RSVP',
     theVenue: 'The Venue',
     venueGroundsNote: 'All celebrations are held at the venue grounds',
-    openGoogleMaps: 'Open in Google Maps'
+    openGoogleMaps: 'Open in Google Maps',
+    downloadPhoto: 'Download',
+    viewAllPhotos: 'View All Photos',
+    photoUnavailable: 'Photo unavailable (please re-upload)'
   },
   hi: {
     navInvite: 'निमंत्रण',
@@ -109,7 +112,10 @@ export const UI_STRINGS = {
     submitRsvpBtn: 'उपस्थिति भेजें',
     theVenue: 'कार्यक्रम स्थल',
     venueGroundsNote: 'सभी मांगलिक कार्यक्रम इसी परिसर में संपन्न होंगे',
-    openGoogleMaps: 'गूगल मैप्स में खोलें'
+    openGoogleMaps: 'गूगल मैप्स में खोलें',
+    downloadPhoto: 'डाउनलोड करें',
+    viewAllPhotos: 'सभी फ़ोटो देखें',
+    photoUnavailable: 'फ़ोटो उपलब्ध नहीं (कृपया पुनः अपलोड करें)'
   }
 };
 

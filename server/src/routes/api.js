@@ -1,5 +1,6 @@
 import express from 'express';
 import multer from 'multer';
+import mongoose from 'mongoose';
 import path from 'path';
 import fs from 'fs';
 import { fileURLToPath } from 'url';
@@ -12,6 +13,7 @@ import {
   deleteRsvp,
   deleteWish,
   getInvite,
+  getPhotoById,
   isMongoConnected,
   listPhotos,
   listRsvps,
@@ -49,7 +51,7 @@ function requireAdmin(req, res, next) {
 
 const upload = multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: 15 * 1024 * 1024 },
+  limits: { fileSize: 14 * 1024 * 1024 },
   fileFilter: (_req, file, cb) => {
     if (file.mimetype && file.mimetype.startsWith('image/')) {
       cb(null, true);
@@ -80,18 +82,29 @@ function uploadBufferToCloudinary(buffer, originalName, folder) {
   });
 }
 
-async function storeUploadedImage(file, folder) {
+async function savePhotoRecord(file, { folder, uploaderName = 'Wedding Guest', caption = '', isAdminAsset = false }) {
   if (getCloudinaryConfig()) {
     try {
       const result = await uploadBufferToCloudinary(file.buffer, file.originalname, folder);
-      return {
+      return createPhoto({
         filename: result.public_id,
-        url: result.secure_url
-      };
+        originalName: file.originalname,
+        mimetype: file.mimetype,
+        size: file.size,
+        url: result.secure_url,
+        uploaderName,
+        caption,
+        isAdminAsset
+      });
     } catch (cloudErr) {
-      console.warn('Cloudinary upload failed, falling back to local disk:', cloudErr.message);
+      console.warn('Cloudinary upload failed, storing persistently in database:', cloudErr.message);
     }
   }
+
+  // Persistent database fallback (survives ephemeral Render restarts)
+  const id = isMongoConnected()
+    ? new mongoose.Types.ObjectId()
+    : `${Date.now()}-${Math.random().toString(16).slice(2)}`;
 
   const ext = path.extname(file.originalname) || '.jpg';
   const safeBase = path
@@ -99,11 +112,19 @@ async function storeUploadedImage(file, folder) {
     .replace(/[^a-zA-Z0-9_-]/g, '_')
     .slice(0, 40);
   const filename = `${Date.now()}-${safeBase}${ext}`;
-  fs.writeFileSync(path.join(uploadsDir, filename), file.buffer);
-  return {
+
+  return createPhoto({
+    _id: id,
     filename,
-    url: `/uploads/${filename}`
-  };
+    originalName: file.originalname,
+    mimetype: file.mimetype,
+    size: file.size,
+    url: `/api/photos/${id}/file`,
+    uploaderName,
+    caption,
+    isAdminAsset,
+    imageData: file.buffer
+  });
 }
 
 export const apiRouter = express.Router();
@@ -112,7 +133,7 @@ apiRouter.get('/health', (_req, res) => {
   res.json({
     ok: true,
     database: isMongoConnected() ? 'mongodb' : 'memory-fallback',
-    storage: getCloudinaryConfig() ? 'cloudinary' : 'local-uploads'
+    storage: getCloudinaryConfig() ? 'cloudinary' : 'database-binary'
   });
 });
 
@@ -160,8 +181,12 @@ apiRouter.post('/admin/asset', requireAdmin, upload.single('image'), async (req,
     if (!req.file) {
       return res.status(400).json({ error: 'Please select an image file.' });
     }
-    const stored = await storeUploadedImage(req.file, 'shaddi_wedding/assets');
-    res.status(201).json(stored);
+    const saved = await savePhotoRecord(req.file, {
+      folder: 'shaddi_wedding/assets',
+      uploaderName: 'Admin',
+      isAdminAsset: true
+    });
+    res.status(201).json({ filename: saved.filename, url: saved.url });
   } catch (err) {
     next(err);
   }
@@ -258,6 +283,71 @@ apiRouter.get('/photos', async (_req, res, next) => {
   }
 });
 
+apiRouter.get('/photos/:id/file', async (req, res, next) => {
+  try {
+    const photo = await getPhotoById(req.params.id, true);
+    if (!photo) return res.status(404).json({ error: 'Photo not found.' });
+
+    if (photo.imageData) {
+      const buf = Buffer.isBuffer(photo.imageData)
+        ? photo.imageData
+        : Buffer.from(photo.imageData.buffer || photo.imageData);
+      res.setHeader('Content-Type', photo.mimetype || 'image/jpeg');
+      res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+      return res.send(buf);
+    }
+
+    const diskPath = path.join(uploadsDir, photo.filename || '');
+    if (photo.filename && fs.existsSync(diskPath)) {
+      return res.sendFile(diskPath);
+    }
+
+    if (photo.url && photo.url.startsWith('http')) {
+      return res.redirect(photo.url);
+    }
+
+    return res.status(404).json({ error: 'Photo file not available.' });
+  } catch (err) {
+    next(err);
+  }
+});
+
+apiRouter.get('/photos/:id/download', async (req, res, next) => {
+  try {
+    const photo = await getPhotoById(req.params.id, true);
+    if (!photo) return res.status(404).json({ error: 'Photo not found.' });
+
+    const safeName = String(photo.originalName || photo.filename || 'wedding-photo.jpg')
+      .replace(/["\\\r\n]/g, '_');
+
+    res.setHeader('Content-Disposition', `attachment; filename="${safeName}"`);
+    res.setHeader('Content-Type', photo.mimetype || 'application/octet-stream');
+
+    if (photo.imageData) {
+      const buf = Buffer.isBuffer(photo.imageData)
+        ? photo.imageData
+        : Buffer.from(photo.imageData.buffer || photo.imageData);
+      return res.send(buf);
+    }
+
+    const diskPath = path.join(uploadsDir, photo.filename || '');
+    if (photo.filename && fs.existsSync(diskPath)) {
+      return res.sendFile(diskPath);
+    }
+
+    if (photo.url && photo.url.startsWith('http')) {
+      const upstream = await fetch(photo.url);
+      if (!upstream.ok) return res.status(502).json({ error: 'Unable to fetch remote photo.' });
+      const arrayBuf = await upstream.arrayBuffer();
+      return res.send(Buffer.from(arrayBuf));
+    }
+
+    return res.status(404).json({ error: 'Photo file not available.' });
+  } catch (err) {
+    next(err);
+  }
+});
+
 apiRouter.post('/photos', upload.single('photo'), async (req, res, next) => {
   try {
     if (!req.file) {
@@ -269,16 +359,11 @@ apiRouter.post('/photos', upload.single('photo'), async (req, res, next) => {
       .slice(0, 80);
     const caption = String(req.body?.caption || '').trim().slice(0, 200);
 
-    const stored = await storeUploadedImage(req.file, 'shaddi_wedding/guest_photos');
-
-    const created = await createPhoto({
-      filename: stored.filename,
-      originalName: req.file.originalname,
-      mimetype: req.file.mimetype,
-      size: req.file.size,
-      url: stored.url,
+    const created = await savePhotoRecord(req.file, {
+      folder: 'shaddi_wedding/guest_photos',
       uploaderName: uploaderName || 'Wedding Guest',
-      caption
+      caption,
+      isAdminAsset: false
     });
     res.status(201).json(created);
   } catch (err) {

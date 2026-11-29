@@ -8,7 +8,9 @@ const photoSchema = new mongoose.Schema(
     size: { type: Number, required: true },
     url: { type: String, required: true },
     uploaderName: { type: String, trim: true, maxlength: 80, default: 'Wedding Guest' },
-    caption: { type: String, trim: true, maxlength: 200, default: '' }
+    caption: { type: String, trim: true, maxlength: 200, default: '' },
+    isAdminAsset: { type: Boolean, default: false },
+    imageData: { type: Buffer, select: false }
   },
   { timestamps: true }
 );

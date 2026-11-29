@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { X } from 'lucide-react';
+import { Download, X } from 'lucide-react';
 import { CardCorners } from './CardChrome';
 import { ScrollReveal } from './ScrollReveal';
 import { AssetFrame } from './AssetFrame';
@@ -105,6 +105,17 @@ export function PreWeddingSection({ photos = [] }) {
               cover={false}
               badge="Missing Photo Frame"
             />
+            <div style={{ marginTop: '14px' }}>
+              <a
+                href={zoomPhoto.src}
+                download={`${zoomPhoto.id || 'prewedding'}.jpg`}
+                className="btn-olive"
+                style={{ fontSize: '0.92rem', padding: '8px 18px' }}
+              >
+                <Download size={15} />
+                <span>{t.downloadPhoto}</span>
+              </a>
+            </div>
           </div>
         </div>
       )}
