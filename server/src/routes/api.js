@@ -3,6 +3,7 @@ import multer from 'multer';
 import mongoose from 'mongoose';
 import path from 'path';
 import fs from 'fs';
+import os from 'os';
 import { fileURLToPath } from 'url';
 import { v2 as cloudinary } from 'cloudinary';
 import {
@@ -24,9 +25,15 @@ import { defaultInviteData } from '../seed/defaultInvite.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const uploadsDir = path.resolve(__dirname, '../../uploads');
+const uploadsDir = process.env.VERCEL
+  ? path.join(os.tmpdir(), 'shaddi-uploads')
+  : path.resolve(__dirname, '../../uploads');
 
-fs.mkdirSync(uploadsDir, { recursive: true });
+try {
+  fs.mkdirSync(uploadsDir, { recursive: true });
+} catch {
+  // Ignore on read-only serverless filesystems
+}
 
 function getCloudinaryConfig() {
   const cloud_name = process.env.CLOUDINARY_CLOUD_NAME;

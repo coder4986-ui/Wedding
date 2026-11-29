@@ -4,10 +4,52 @@ import { Camera, Check, ChevronLeft, ChevronRight, Download, Maximize2, X } from
 import { ScrollReveal } from './ScrollReveal';
 import { useLanguage } from '../i18n/LanguageContext';
 
+async function compressIfLarge(file) {
+  const MAX_BYTES = 3.5 * 1024 * 1024;
+  if (!file || file.size <= MAX_BYTES || !file.type?.startsWith('image/')) {
+    return file;
+  }
+  return new Promise((resolve) => {
+    const img = new Image();
+    const objectUrl = URL.createObjectURL(file);
+    img.onload = () => {
+      URL.revokeObjectURL(objectUrl);
+      const maxDim = 1920;
+      let { width, height } = img;
+      if (width > maxDim || height > maxDim) {
+        const scale = Math.min(maxDim / width, maxDim / height);
+        width = Math.round(width * scale);
+        height = Math.round(height * scale);
+      }
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return resolve(file);
+      ctx.drawImage(img, 0, 0, width, height);
+      canvas.toBlob(
+        (blob) => {
+          if (!blob || blob.size >= file.size) return resolve(file);
+          const safeName = file.name.replace(/\.[^.]+$/, '') + '.jpg';
+          resolve(new File([blob], safeName, { type: 'image/jpeg' }));
+        },
+        'image/jpeg',
+        0.85
+      );
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      resolve(file);
+    };
+    img.src = objectUrl;
+  });
+}
+
 function uploadSinglePhoto(file, uploaderName, onProgress) {
-  return new Promise((resolve, reject) => {
+  return new Promise(async (resolve, reject) => {
+    const preparedFile = await compressIfLarge(file);
     const formData = new FormData();
-    formData.append('photo', file);
+    formData.append('photo', preparedFile);
     formData.append('uploaderName', uploaderName || 'Wedding Guest');
 
     const xhr = new XMLHttpRequest();
