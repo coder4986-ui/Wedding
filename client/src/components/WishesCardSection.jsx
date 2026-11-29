@@ -3,8 +3,19 @@ import { Send } from 'lucide-react';
 import { ScrollReveal } from './ScrollReveal';
 import { useLanguage } from '../i18n/LanguageContext';
 
+export function normalizeWhatsappDigits(rawNumber) {
+  let digits = String(rawNumber || '').replace(/[^\d]/g, '');
+  if (digits.length === 11 && digits.startsWith('0')) {
+    digits = digits.slice(1);
+  }
+  if (digits.length === 10) {
+    digits = `91${digits}`;
+  }
+  return digits;
+}
+
 export function buildWhatsappUrl(rawNumber, guestName, message, invite) {
-  const digits = String(rawNumber || '').replace(/[^\d]/g, '');
+  const digits = normalizeWhatsappDigits(rawNumber);
   const couple = `${invite.groomName} & ${invite.brideName}`;
   const text = `Namaste ${couple}!\n\nWarm wedding wishes from ${guestName}:\n"${message}"`;
   return `https://wa.me/${digits}?text=${encodeURIComponent(text)}`;

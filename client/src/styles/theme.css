@@ -1017,3 +1017,165 @@ select {
   color: var(--olive-dark);
   background: rgba(180, 139, 71, 0.16);
 }
+
+/* =========================================================
+   ADDITIONAL WEDDING THEMES (3 more curated luxury palettes)
+   ========================================================= */
+
+/* Theme 2: Royal Crimson & Gold */
+.app-shell[data-theme='royal-maroon'] {
+  --cream: #fdf4ec;
+  --cream-deep: #f4dfcf;
+  --cream-card: #fffaf5;
+  --olive: #6e1a24;
+  --olive-dark: #4f0e16;
+  --olive-muted: #8a4b52;
+  --gold: #c28e34;
+  --gold-light: #e2b862;
+  --gold-soft: rgba(194, 142, 52, 0.2);
+  --gold-line: rgba(194, 142, 52, 0.48);
+  background: linear-gradient(180deg, #f3dfd5 0%, #ead0c5 100%);
+}
+
+.app-shell[data-theme='royal-maroon'] .phone-column {
+  background-color: #f4e2d8;
+}
+
+.app-shell[data-theme='royal-maroon'] .card-9-16,
+.app-shell[data-theme='royal-maroon'] .celebration-card,
+.app-shell[data-theme='royal-maroon'] .paper-panel,
+.app-shell[data-theme='royal-maroon'] .fullscreen-modal__card {
+  background: linear-gradient(180deg, #fffaf4 0%, #fdf2e6 55%, #f7e4d3 100%);
+  border-color: rgba(194, 142, 52, 0.42);
+}
+
+.app-shell[data-theme='royal-maroon'] .scroll-paper-closed,
+.app-shell[data-theme='royal-maroon'] .scroll-unrolled-body {
+  background: linear-gradient(180deg, #fffaf4 0%, #faebd9 100%);
+}
+
+.app-shell[data-theme='royal-maroon'] .top-ribbon,
+.app-shell[data-theme='royal-maroon'] .bottom-nav {
+  background: rgba(253, 244, 236, 0.95);
+}
+
+/* Theme 3: Emerald & Champagne */
+.app-shell[data-theme='emerald-sangeet'] {
+  --cream: #f4f8f2;
+  --cream-deep: #e3ede0;
+  --cream-card: #fafcf8;
+  --olive: #184a38;
+  --olive-dark: #0e3326;
+  --olive-muted: #456f5d;
+  --gold: #bd9439;
+  --gold-light: #dec06f;
+  --gold-soft: rgba(189, 148, 57, 0.18);
+  --gold-line: rgba(189, 148, 57, 0.46);
+  background: linear-gradient(180deg, #e1ece0 0%, #d4e3d4 100%);
+}
+
+.app-shell[data-theme='emerald-sangeet'] .phone-column {
+  background-color: #e4eee3;
+}
+
+.app-shell[data-theme='emerald-sangeet'] .card-9-16,
+.app-shell[data-theme='emerald-sangeet'] .celebration-card,
+.app-shell[data-theme='emerald-sangeet'] .paper-panel,
+.app-shell[data-theme='emerald-sangeet'] .fullscreen-modal__card {
+  background: linear-gradient(180deg, #fbfdf9 0%, #f3f8f0 55%, #e7f0e3 100%);
+  border-color: rgba(24, 74, 56, 0.25);
+}
+
+.app-shell[data-theme='emerald-sangeet'] .scroll-paper-closed,
+.app-shell[data-theme='emerald-sangeet'] .scroll-unrolled-body {
+  background: linear-gradient(180deg, #fbfdf9 0%, #eef5eb 100%);
+}
+
+.app-shell[data-theme='emerald-sangeet'] .top-ribbon,
+.app-shell[data-theme='emerald-sangeet'] .bottom-nav {
+  background: rgba(244, 248, 242, 0.95);
+}
+
+/* Theme 4: Midnight Velvet & Gold */
+.app-shell[data-theme='midnight-gold'] {
+  --cream: #1f1a28;
+  --cream-deep: #15111c;
+  --cream-card: #282233;
+  --olive: #f4e8cd;
+  --olive-dark: #fff7e2;
+  --olive-muted: #cbbd9f;
+  --gold: #ddb45c;
+  --gold-light: #f0d389;
+  --gold-soft: rgba(221, 180, 92, 0.22);
+  --gold-line: rgba(221, 180, 92, 0.5);
+  background: radial-gradient(circle at top, #2a2236 0%, #120f18 100%);
+}
+
+.app-shell[data-theme='midnight-gold'] .phone-column {
+  background-color: #14101b;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65);
+}
+
+.app-shell[data-theme='midnight-gold'] .card-9-16,
+.app-shell[data-theme='midnight-gold'] .celebration-card,
+.app-shell[data-theme='midnight-gold'] .paper-panel,
+.app-shell[data-theme='midnight-gold'] .fullscreen-modal__card {
+  background: linear-gradient(180deg, #272133 0%, #1e1928 58%, #16121f 100%);
+  border-color: rgba(221, 180, 92, 0.45);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42);
+}
+
+.app-shell[data-theme='midnight-gold'] .celebration-card__inner {
+  background: rgba(31, 26, 40, 0.82);
+}
+
+.app-shell[data-theme='midnight-gold'] .scroll-paper-closed,
+.app-shell[data-theme='midnight-gold'] .scroll-unrolled-body {
+  background: linear-gradient(180deg, #2c2538 0%, #1f1a28 100%);
+}
+
+.app-shell[data-theme='midnight-gold'] .date-pill-btn,
+.app-shell[data-theme='midnight-gold'] .dress-theme-pill,
+.app-shell[data-theme='midnight-gold'] .calendar-popover,
+.app-shell[data-theme='midnight-gold'] .rsvp-contact-row,
+.app-shell[data-theme='midnight-gold'] .upload-item,
+.app-shell[data-theme='midnight-gold'] .gallery-tile,
+.app-shell[data-theme='midnight-gold'] .btn-gold-outline,
+.app-shell[data-theme='midnight-gold'] .upload-dropzone {
+  background: rgba(39, 33, 51, 0.94);
+  color: var(--olive-dark);
+}
+
+.app-shell[data-theme='midnight-gold'] .field-input,
+.app-shell[data-theme='midnight-gold'] .field-textarea {
+  background: rgba(21, 17, 28, 0.9);
+  color: var(--olive-dark);
+  border-color: rgba(221, 180, 92, 0.48);
+}
+
+.app-shell[data-theme='midnight-gold'] .btn-olive {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: #1c1624;
+}
+
+.app-shell[data-theme='midnight-gold'] .tick-badge {
+  background: var(--gold);
+  color: #1c1624;
+}
+
+.app-shell[data-theme='midnight-gold'] .top-ribbon,
+.app-shell[data-theme='midnight-gold'] .bottom-nav {
+  background: rgba(24, 20, 32, 0.94);
+}
+
+.app-shell[data-theme='midnight-gold'] .bottom-nav__link.is-active {
+  color: var(--gold-light);
+  background: rgba(221, 180, 92, 0.16);
+}
+
+/* Note: Card 1 uses full-bleed cream watercolor PDF image, keep its dark ink readable in all themes */
+.app-shell[data-theme='midnight-gold'] .ganesh-invocation,
+.app-shell[data-theme='midnight-gold'] .shloka-lines {
+  color: #5c4628;
+}

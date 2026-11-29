@@ -40,6 +40,7 @@ const preWeddingSlotSchema = new mongoose.Schema(
 const invitationSchema = new mongoose.Schema(
   {
     slug: { type: String, default: 'main', unique: true },
+    theme: { type: String, default: 'cream-olive' },
     ganeshInvocation: { type: String, required: true },
     shloka: { type: String, required: true },
     shlokaMeaning: { type: String, default: '' },

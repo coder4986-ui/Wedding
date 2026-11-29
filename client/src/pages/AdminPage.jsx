@@ -11,6 +11,8 @@ import {
   Trash2,
   Unlock
 } from 'lucide-react';
+import { WEDDING_THEMES } from '../i18n/themes';
+import { normalizeWhatsappDigits } from '../components/WishesCardSection';
 
 const TABS = [
   { id: 'details', label: 'Details' },
@@ -97,6 +99,10 @@ export function AdminPage({ invite, onInviteUpdated }) {
     setSaving(true);
     setSaveError('');
     setSaveMessage('');
+    const normalizedDraft = {
+      ...nextDraft,
+      coupleWhatsappNumber: normalizeWhatsappDigits(nextDraft.coupleWhatsappNumber)
+    };
     try {
       const res = await fetch('/api/invite', {
         method: 'PUT',
@@ -104,7 +110,7 @@ export function AdminPage({ invite, onInviteUpdated }) {
           'Content-Type': 'application/json',
           'x-admin-passcode': passcode
         },
-        body: JSON.stringify(nextDraft)
+        body: JSON.stringify(normalizedDraft)
       });
       const data = await res.json();
       if (!res.ok) {
@@ -317,6 +323,51 @@ export function AdminPage({ invite, onInviteUpdated }) {
         <section className="paper-panel" style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
           <h2 className="heading-display" style={{ fontSize: '1.15rem' }}>Couple, Dates &amp; Venue</h2>
 
+          <div className="field-group">
+            <label className="field-label">Website Theme</label>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
+              {WEDDING_THEMES.map((th) => {
+                const selected = (draft.theme || 'cream-olive') === th.id;
+                return (
+                  <button
+                    key={th.id}
+                    type="button"
+                    onClick={() => setDraft({ ...draft, theme: th.id })}
+                    style={{
+                      display: 'flex',
+                      flexDirection: 'column',
+                      alignItems: 'flex-start',
+                      gap: '5px',
+                      padding: '8px 10px',
+                      borderRadius: '10px',
+                      border: selected ? '1.75px solid var(--gold)' : '1px solid var(--gold-line)',
+                      background: selected ? 'var(--gold-soft)' : 'var(--cream-card)',
+                      color: 'var(--olive-dark)',
+                      cursor: 'pointer',
+                      textAlign: 'left'
+                    }}
+                  >
+                    <span style={{ fontSize: '0.84rem', fontWeight: 700 }}>{th.nameEn}</span>
+                    <span style={{ display: 'inline-flex', gap: '4px' }}>
+                      {th.swatches.map((hex, i) => (
+                        <span
+                          key={i}
+                          style={{
+                            width: '12px',
+                            height: '12px',
+                            borderRadius: '50%',
+                            background: hex,
+                            border: '1px solid rgba(128,128,128,0.4)'
+                          }}
+                        />
+                      ))}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
           <div style={{ display: 'grid', gridTemplateColumns: '0.45fr 1fr', gap: '8px' }}>
             <div className="field-group">
               <label className="field-label">Monogram</label>
@@ -327,9 +378,10 @@ export function AdminPage({ invite, onInviteUpdated }) {
               />
             </div>
             <div className="field-group">
-              <label className="field-label">WhatsApp (with country code)</label>
+              <label className="field-label">WhatsApp (e.g. 918858189628)</label>
               <input
                 className="field-input"
+                placeholder="918858189628"
                 value={draft.coupleWhatsappNumber || ''}
                 onChange={(e) => setDraft({ ...draft, coupleWhatsappNumber: e.target.value })}
               />

@@ -1,4 +1,5 @@
 export const fallbackInvite = {
+  theme: 'cream-olive',
   ganeshInvocation: 'ॐ श्री गणेशाय नमः',
   shloka:
     'वक्रतुण्ड महाकाय सूर्यकोटि समप्रभ । निर्विघ्नं कुरु मे देव सर्वकार्येषु सर्वदा ॥',
